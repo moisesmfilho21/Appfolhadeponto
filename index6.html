@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Folha de Ponto PRO | Gestão de Horas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0B2B2F 0%, #1A4A4F 100%);
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* Header com relógio */
+        .header-card {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 42px;
+            padding: 20px 16px;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .clock {
+            font-size: 3.2rem;
+            font-weight: 700;
+            font-family: 'Fira Mono', monospace;
+            letter-spacing: 2px;
+            background: #000000aa;
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            color: #C3FFE6;
+            text-shadow: 0 0 6px #00e0a0;
+            box-shadow: inset 0 0 6px rgba(0,255,180,0.3), 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .sub-date {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #D0F0E8;
+            background: rgba(0,0,0,0.4);
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 40px;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.1s ease;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #E9FFF2;
+            border-left: 5px solid #00E5A0;
+            padding-left: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #BCF5E0;
+            text-transform: uppercase;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            background: #F5FEFB;
+            border: none;
+            border-radius: 24px;
+            outline: none;
+            font-weight: 500;
+            color: #0A2F2F;
+            transition: all 0.2s;
+            box-shadow: inset 0 1px 3px #0001, 0 0 0 2px transparent;
+        }
+
+        input:focus {
+            box-shadow: inset 0 1px 3px #0001, 0 0 0 3px #00E5A0;
+            background: white;
+        }
+
+        .time-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .time-row .input-group {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        button {
+            background: #00D68F;
+            border: none;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 40px;
+            color: #042020;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button:active {
+            transform: scale(0.97);
+            background: #00B87A;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .button-group button {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        .secondary-btn {
+            background: #3A6B6B;
+            color: white;
+            box-shadow: none;
+        }
+
+        .result-card {
+            background: #071E1E;
+            border-radius: 32px;
+            padding: 20px;
+            margin-top: 12px;
+            border-left: 6px solid #00E5A0;
+        }
+
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #2E5F5F;
+            font-size: 0.95rem;
+        }
+
+        .result-line.total {
+            margin-top: 8px;
+            border-top: 2px solid #00E5A0;
+            border-bottom: none;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #C3FFB2;
+        }
+
+        .badge {
+            background: #2E7D64;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 28px;
+            opacity: 0.7;
+        }
+
+        hr {
+            border-color: #3E7C78;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-card">
+        <div class="clock" id="liveClock">--:--:--</div>
+        <div class="sub-date" id="currentDate"></div>
+    </div>
+
+    <!-- CADASTRO FUNCIONÁRIO -->
+    <div class="card">
+        <h3>📋 Cadastro Profissional</h3>
+        <div class="input-group">
+            <label>👤 Nome completo</label>
+            <input type="text" id="nome" placeholder="Ex: Ana Carolina Silva" autocomplete="name">
+        </div>
+        <div class="input-group">
+            <label>📅 Data de Admissão</label>
+            <input type="date" id="admissao">
+        </div>
+        <div class="input-group">
+            <label>💰 Salário Base (R$)</label>
+            <input type="number" id="salario" placeholder="0,00" step="0.01">
+        </div>
+    </div>
+
+    <!-- REGISTRO DE PONTO COMPLETO (Entrada, Saída Almoço, Retorno, Saída Final) -->
+    <div class="card">
+        <h3>⏱️ Marcação de Ponto</h3>
+        <div class="time-row">
+            <div class="input-group">
+                <label>🟢 Entrada</label>
+                <input type="time" id="entrada" value="08:00">
+            </div>
+            <div class="input-group">
+                <label>🍽️ Saída Almoço</label>
+                <input type="time" id="almocoSaida" value="12:00">
+            </div>
+        </div>
+        <div class="time-row">
+            <div class="input-group">
+                <label>🔁 Retorno Almoço</label>
+                <input type="time" id="almocoRetorno" value="13:00">
+            </div>
+            <div class="input-group">
+                <label>🔴 Saída Final</label>
+                <input type="time" id="saidaFinal" value="17:00">
+            </div>
+        </div>
+        <button onclick="calcularFolhaCompleta()">📊 Calcular Folha do Mês</button>
+    </div>
+
+    <!-- AÇÕES RÁPIDAS -->
+    <div class="button-group">
+        <button onclick="salvarDados()" class="secondary-btn">💾 Salvar dados</button>
+        <button onclick="gerarPDF()" class="secondary-btn">📄 Gerar PDF</button>
+    </div>
+
+    <!-- RESULTADO COMPLETO -->
+    <div class="result-card" id="resultadoArea">
+        <div style="text-align: center; color: #9BC9C0;">Preencha os horários e clique em "Calcular Folha"</div>
+    </div>
+    <footer>📌 Cálculo baseado em 220h/mês | DSR (1/6 sobre extras) | Periculosidade (30%) | INSS 8% simplificado</footer>
+</div>
+
+<script>
+    // ======================== RELÓGIO DINÂMICO =======================
+    function atualizarRelogioData() {
+        const agora = new Date();
+        const timeStr = agora.toLocaleTimeString('pt-BR');
+        const dateStr = agora.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        document.getElementById('liveClock').innerText = timeStr;
+        document.getElementById('currentDate').innerHTML = `📆 ${dateStr.charAt(0).toUpperCase() + dateStr.slice(1)}`;
+    }
+    setInterval(atualizarRelogioData, 1000);
+    atualizarRelogioData();
+
+    // ========== FUNÇÃO AUXILIAR: CONVERTER "HH:MM" para minutos do dia ==========
+    function timeToMinutes(timeStr) {
+        if (!timeStr) return NaN;
+        const [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + m;
+    }
+
+    // ========== CÁLCULO PRINCIPAL ==========
+    function calcularFolhaCompleta() {
+        // 1. Capturar dados
+        const nome = document.getElementById('nome').value.trim() || "Funcionário";
+        const admissaoRaw = document.getElementById('admissao').value;
+        const salarioBruto = parseFloat(document.getElementById('salario').value) || 0;
+        if (salarioBruto <= 0) {
+            document.getElementById('resultadoArea').innerHTML = `<div style="color:#FFB4A2;">⚠️ Informe um salário válido para calcular os proventos.</div>`;
+            return;
+        }
+
+        // Horários do dia
+        const entradaTime = document.getElementById('entrada').value;
+        const almocoSaidaTime = document.getElementById('almocoSaida').value;
+        const almocoRetornoTime = document.getElementById('almocoRetorno').value;
+        const saidaFinalTime = document.getElementById('saidaFinal').value;
+
+        if (!entradaTime || !almocoSaidaTime || !almocoRetornoTime || !saidaFinalTime) {
+            document.getElementById('resultadoArea').innerHTML = `<div style="color:#FFB4A2;">⏰ Preencha todos os horários (Entrada, Saída Almoço, Retorno, Saída Final).</div>`;
+            return;
+        }
+
+        const entradaMin = timeToMinutes(entradaTime);
+        const almocoSaidaMin = timeToMinutes(almocoSaidaTime);
+        const almocoRetornoMin = timeToMinutes(almocoRetornoTime);
+        const saidaFinalMin = timeToMinutes(saidaFinalTime);
+
+        // Validação lógica
+        if (entradaMin >= almocoSaidaMin) {
+            document.getElementById('resultadoArea').innerHTML = `<div style="color:#FFB4A2;">❌ Horário de SAÍDA PARA ALMOÇO deve ser após a ENTRADA.</div>`;
+            return;
+        }
+        if (almocoRetornoMin <= almocoSaidaMin) {
+            document.getElementById('resultadoArea').innerHTML = `<div style="color:#FFB4A2;">❌ RETORNO DO ALMOÇO deve ser após a saída para almoço.</div>`;
+            return;
+        }
+        if (saidaFinalMin <= almocoRetornoMin) {
+            document.getElementById('resultadoArea').innerHTML = `<div style="color:#FFB4A2;">❌ SAÍDA FINAL deve ser após o retorno do almoço.</div>`;
+            return;
+        }
+
+        // Horas trabalhadas no dia (em minutos)
+        const manhaTrab = almocoSaidaMin - entradaMin;          // período da manhã
+        const tardeTrab = saidaFinalMin - almocoRetornoMin;     // período da tarde
+        let minutosTrabalhadosDia = manhaTrab + tardeTrab;
+        if (minutosTrabalhadosDia < 0) minutosTrabalhadosDia = 0;
+
+        let horasTrabalhadasDia = minutosTrabalhadosDia / 60;
+        horasTrabalhadasDia = Math.round(horasTrabalhadasDia * 100) / 100; // precisão centesimal
+
+        // Jornada padrão 8h/dia (para efeito de horas extras)
+        const horasNormaisDia = 8;
+        let horasExtras = 0;
+        if (horasTrabalhadasDia > horasNormaisDia) {
+            horasExtras = horasTrabalhadasDia - horasNormaisDia;
+        }
+
+        // Cálculo do valor da hora (base 220h mensais)
+        const valorHora = salarioBruto / 220;
+
+        // Regras extras: 50% para as primeiras 2h extras diárias? consideraremos para simulação mensal
+        // Mas como é um cálculo exemplar do dia, faremos projeção mensal (considerando 22 dias úteis)
+        // Para tornar profissional: Simular que esse registro é a jornada PADRÃO do colaborador
+        // Vamos calcular extras diárias sobre a jornada padrão de 8h, demonstrando valores diários e depois multiplicamos por 22 dias.
+        
+        const horasExtrasDiarias = horasExtras;
+        let extras50Diario = 0;
+        let extras100Diario = 0;
+        
+        if (horasExtrasDiarias > 0) {
+            if (horasExtrasDiarias <= 2) {
+                extras50Diario = horasExtrasDiarias;
+            } else {
+                extras50Diario = 2;
+                extras100Diario = horasExtrasDiarias - 2;
+            }
+        }
+        
+        const diasUteisMensal = 22;  // média de dias trabalhados
+        
+        const totalExtras50mes = extras50Diario * diasUteisMensal;
+        const totalExtras100mes = extras100Diario * diasUteisMensal;
+        
+        const valorExtra50 = totalExtras50mes * valorHora * 1.5;
+        const valorExtra100 = totalExtras100mes * valorHora * 2.0;
+        
+        // DSR (sobre extras) - média 1/6 sobre o total de extras do mês
+        const totalExtrasValor = valorExtra50 + valorExtra100;
+        const dsr = totalExtrasValor / 6;
+        
+        // Periculosidade 30% sobre salário base
+        const periculosidade = salarioBruto * 0.30;
+        
+        // INSS simplificado (alíquota 8% sobre bruto + extras? porém vamos usar bruto + extras para base? farei base bruto+extras+periculosidade? Melhor clássico: INSS sobre remuneração total (salário + extras + periculosidade? Vamos usar salário bruto+extras+periculosidade porém respeitando teto fictício)
+        const baseInss = salarioBruto + valorExtra50 + valorExtra100 + periculosidade;
+        let inss = baseInss * 0.08;
+        inss = Math.min(inss, 828.39); // teto simbólico INSS 2025
+        
+        // Total líquido
+        const totalBrutoMensal = salarioBruto + valorExtra50 + valorExtra100 + dsr + periculosidade;
+        const liquido = totalBrutoMensal - inss;
+        
+        // Dados admissão (opcional - exibir tempo de casa)
+        let mensagemAdmissao = "";
+        if (admissaoRaw) {
+            const dataAdmissao = new Date(admissaoRaw);
+            const hoje = new Date();
+            const diffMeses = (hoje.getFullYear() - dataAdmissao.getFullYear()) * 12 + (hoje.getMonth() - dataAdmissao.getMonth());
+            if (diffMeses >= 0) mensagemAdmissao = ` | 🏢 Admitido há ${diffMeses} mes(es)`;
+            else mensagemAdmissao = ` | 📅 Admissão futura`;
+        }
+        
+        // Exibir informações do dia
+        const horasFormatadas = horasTrabalhadasDia.toFixed(2);
+        const extrasDiariasFormat = horasExtrasDiarias > 0 ? `+${horasExtrasDiarias.toFixed(2)}h extra` : "sem extras";
+        
+        // Construir HTML do resultado
+        const resultadoHTML = `
+            <div style="margin-bottom: 12px;">
+                <span class="badge">👩‍💼 ${nome}</span>
+                <span class="badge">💰 R$ ${salarioBruto.toFixed(2)}</span>
+                ${admissaoRaw ? `<span class="badge">📅 Admissão: ${new Date(admissaoRaw).toLocaleDateString()}</span>` : ''}
+                ${mensagemAdmissao}
+            </div>
+            <div style="background:#0C2E2A; padding:12px; border-radius:28px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                    <span>🕒 Jornada diária:</span>
+                    <strong>${horasFormatadas}h</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                    <span>⚡ Extras dia:</span>
+                    <strong>${extrasDiariasFormat}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; font-size:0.75rem;">
+                    <span>🍽️ Almoço: ${almocoSaidaTime} → ${almocoRetornoTime}</span>
+                    <span>⏱️ Duração almoço: ${((almocoRetornoMin - almocoSaidaMin)/60).toFixed(1)}h</span>
+                </div>
+            </div>
+            <div class="result-line">
+                <span>💰 Salário Base</span>
+                <span>R$ ${salarioBruto.toFixed(2)}</span>
+            </div>
+            <div class="result-line">
+                <span>⏱️ Extras 50% (${totalExtras50mes.toFixed(1)} h)</span>
+                <span>R$ ${valorExtra50.toFixed(2)}</span>
+            </div>
+            <div class="result-line">
+                <span>🔥 Extras 100% (${totalExtras100mes.toFixed(1)} h)</span>
+                <span>R$ ${valorExtra100.toFixed(2)}</span>
+            </div>
+            <div class="result-line">
+                <span>📆 DSR (1/6 dos extras)</span>
+                <span>R$ ${dsr.toFixed(2)}</span>
+            </div>
+            <div class="result-line">
+                <span>⚠️ Periculosidade (30%)</span>
+                <span>R$ ${periculosidade.toFixed(2)}</span>
+            </div>
+            <div class="result-line">
+                <span>🏦 INSS (8% simplificado)</span>
+                <span>R$ ${inss.toFixed(2)}</span>
+            </div>
+            <div class="result-line total">
+                <span>💵 TOTAL LÍQUIDO</span>
+                <span>R$ ${liquido.toFixed(2)}</span>
+            </div>
+            <hr>
+            <div style="font-size: 0.7rem; text-align:center; margin-top: 8px;">
+                📌 Cálculo mensal projetado com base na jornada atual (22 dias úteis)<br>
+                Extra diária: ${extras50Diario.toFixed(2)}h 50% / ${extras100Diario.toFixed(2)}h 100%
+            </div>
+        `;
+        
+        document.getElementById('resultadoArea').innerHTML = resultadoHTML;
+        
+        // Armazenar dados temporários para geração de PDF (último cálculo)
+        window.ultimoCalculoHTML = resultadoHTML;
+        window.ultimoFuncionario = nome;
+        window.ultimoSalario = salarioBruto;
+    }
+    
+    // ========== SALVAR DADOS NO LOCALSTORAGE ==========
+    function salvarDados() {
+        const dadosFunc = {
+            nome: document.getElementById('nome').value,
+            admissao: document.getElementById('admissao').value,
+            salario: document.getElementById('salario').value,
+            entradaPadrao: document.getElementById('entrada').value,
+            almocoSaidaPadrao: document.getElementById('almocoSaida').value,
+            almocoRetornoPadrao: document.getElementById('almocoRetorno').value,
+            saidaFinalPadrao: document.getElementById('saidaFinal').value
+        };
+        localStorage.setItem("folhaProData", JSON.stringify(dadosFunc));
+        
+        // feedback visual
+        const btn = event.target;
+        const originalText = btn.innerText;
+        btn.innerText = "✅ Salvo!";
+        setTimeout(() => { btn.innerText = originalText; }, 1200);
+        
+        // opcional: mostrar alerta estilizado com toast discreto
+        const toast = document.createElement('div');
+        toast.innerText = '📁 Dados salvos com sucesso';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.backgroundColor = '#1E3B3A';
+        toast.style.color = '#D8FCE6';
+        toast.style.padding = '8px 20px';
+        toast.style.borderRadius = '40px';
+        toast.style.fontSize = '0.8rem';
+        toast.style.zIndex = '999';
+        toast.style.backdropFilter = 'blur(8px)';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1800);
+    }
+    
+    // Carregar dados salvos
+    function carregarDadosSalvos() {
+        const saved = localStorage.getItem("folhaProData");
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                if (data.nome) document.getElementById('nome').value = data.nome;
+                if (data.admissao) document.getElementById('admissao').value = data.admissao;
+                if (data.salario) document.getElementById('salario').value = data.salario;
+                if (data.entradaPadrao) document.getElementById('entrada').value = data.entradaPadrao;
+                if (data.almocoSaidaPadrao) document.getElementById('almocoSaida').value = data.almocoSaidaPadrao;
+                if (data.almocoRetornoPadrao) document.getElementById('almocoRetorno').value = data.almocoRetornoPadrao;
+                if (data.saidaFinalPadrao) document.getElementById('saidaFinal').value = data.saidaFinalPadrao;
+            } catch(e) {}
+        } else {
+            // valores padrões já estão no HTML
+        }
+    }
+    
+    // ===== GERAR PDF (impressão sofisticada) =====
+    function gerarPDF() {
+        const resultadoDiv = document.getElementById('resultadoArea');
+        let conteudoResultado = resultadoDiv.innerText;
+        if (!conteudoResultado || conteudoResultado.includes("Preencha os horários")) {
+            alert("⚠️ Nenhum cálculo encontrado. Clique em 'Calcular Folha' primeiro.");
+            return;
+        }
+        
+        const nomeFunc = document.getElementById('nome').value || "Funcionário";
+        const dataAtual = new Date().toLocaleDateString('pt-BR');
+        const horaAtual = new Date().toLocaleTimeString('pt-BR');
+        
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Folha Ponto PRO - ${nomeFunc}</title>
+                <style>
+                    body {
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                        margin: 40px 30px;
+                        background: white;
+                        color: #1F2E2E;
+                    }
+                    .header {
+                        text-align: center;
+                        border-bottom: 2px solid #00A87E;
+                        padding-bottom: 12px;
+                        margin-bottom: 28px;
+                    }
+                    h1 {
+                        color: #006F55;
+                        margin: 0;
+                    }
+                    .info {
+                        background: #EFF9F5;
+                        padding: 14px;
+                        border-radius: 20px;
+                        margin-bottom: 24px;
+                    }
+                    .info p {
+                        margin: 6px 0;
+                    }
+                    .detalhes {
+                        font-size: 14px;
+                        line-height: 1.5;
+                    }
+                    .footer {
+                        margin-top: 40px;
+                        font-size: 11px;
+                        text-align: center;
+                        border-top: 1px solid #CCC;
+                        padding-top: 16px;
+                        color: #4A5F5F;
+                    }
+                    .highlight { font-weight: bold; color: #006F55; }
+                    hr { margin: 20px 0; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>📄 Folha de Ponto PRO</h1>
+                    <p>Documento oficial de cálculo | Gerado em ${dataAtual} às ${horaAtual}</p>
+                </div>
+                <div class="info">
+                    <p><strong>👤 Funcionário:</strong> ${nomeFunc}</p>
+                    <p><strong>📅 Data de admissão:</strong> ${document.getElementById('admissao').value || 'Não informada'}</p>
+                    <p><strong>💰 Salário base:</strong> R$ ${parseFloat(document.getElementById('salario').value || 0).toFixed(2)}</p>
+                    <p><strong>⏱️ Jornada padrão informada:</strong> Entrada ${document.getElementById('entrada').value} | Saída almoço ${document.getElementById('almocoSaida').value} | Retorno ${document.getElementById('almocoRetorno').value} | Saída final ${document.getElementById('saidaFinal').value}</p>
+                </div>
+                <div class="detalhes">
+                    <h3>🧾 Demonstrativo do Mês</h3>
+                    <pre style="background:#F4FBF9; padding:16px; border-radius:20px; font-family: monospace; font-size: 13px; white-space: pre-wrap;">${conteudoResultado}</pre>
+                </div>
+                <div class="footer">
+                    Folha de Ponto PRO - sistema confiável de gestão de horas e cálculos trabalhistas.<br>
+                    Conforme CLT - DSR incluso | Periculosidade 30% | INSS 8% (simplificado para demonstração).
+                </div>
+            </body>
+            </html>
+        `);
+        win.document.close();
+        win.print();
+    }
+    
+    // Carregar dados e preencher automaticamente demais campos
+    carregarDadosSalvos();
+    
+    // Botão de calcular com ENTER amigável (pequeno bônus UX)
+    const inputsHora = ['entrada', 'almocoSaida', 'almocoRetorno', 'saidaFinal'];
+    inputsHora.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', () => calcularFolhaCompleta());
+    });
+    document.getElementById('salario')?.addEventListener('change', () => calcularFolhaCompleta());
+</script>
+</body>
+</html>
